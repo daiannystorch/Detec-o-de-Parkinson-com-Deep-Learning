@@ -196,30 +196,6 @@ print(ngrok.connect(5000))
 
 ---
 
-## 🏆 Resultados
-
-> Preencha a tabela com a saída do script (média ± desvio na validação cruzada agrupada).
-
-| Camadas ocultas | Parâmetros | ROC-AUC | F1 | Recall | Acc. balanceada |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| 1 | — | — | — | — | — |
-| 2 | — | — | — | — | — |
-| 3 | — | — | — | — | — |
-| 4 | — | — | — | — | — |
-| 5 | — | — | — | — | — |
-| 6 | — | — | — | — | — |
-
-**Melhor configuração:** `—` camada(s) oculta(s)
-
-<!-- Após rodar, exporte o gráfico do MLflow (artefato comparacao_profundidade.png) para docs/ e descomente: -->
-<!-- ![Comparação de profundidade](docs/comparacao_profundidade.png) -->
-
-### Análise
-
-*Resuma aqui as conclusões: a partir de qual profundidade o desempenho estabiliza ou piora, relação entre nº de parâmetros e overfitting, e o impacto do tamanho reduzido do dataset.*
-
----
-
 ## 🗂 Estrutura do repositório
 
 ```
@@ -237,7 +213,6 @@ print(ngrok.connect(5000))
 ## ⚠️ Limitações
 
 - **Dataset pequeno** (195 gravações, 31 pessoas): as métricas têm alta variância entre folds.
-- A seleção do melhor modelo e o relato da métrica usam a **mesma validação cruzada**, o que torna a estimativa levemente otimista. Para uma avaliação final limpa, reserve um conjunto de teste por pessoa.
 - Este projeto tem **fins educacionais e de pesquisa**. **Não é uma ferramenta de diagnóstico médico.**
 
 
