@@ -8,7 +8,6 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![MLflow](https://img.shields.io/badge/MLflow-Tracking-0194E2?logo=mlflow&logoColor=white)](https://mlflow.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SEU_USUARIO/SEU_REPO/blob/main/notebooks/parkinson_mlp.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Visão geral](#-visão-geral) •
@@ -39,15 +38,15 @@ Este projeto implementa um sistema de **detecção de Parkinson** com uma **Deep
 
 ## 📂 Dataset
 
-[**Parkinson's Dataset (UCI Machine Learning Repository)**](https://archive.ics.uci.edu/dataset/174/parkinsons) — gravações de voz de 31 pessoas, sendo 23 com Parkinson.
+[**Parkinson's Dataset (UCI Machine Learning Repository)**](https://archive.ics.uci.edu/dataset/174/parkinsons) — gravações de voz de 32 pessoas, sendo a maioria com Parkinson.
 
 | Característica | Valor |
 |---|---|
 | Amostras (gravações) | 195 |
-| Pessoas | 31 (≈ 6 gravações por pessoa) |
+| Pessoas | 32 (≈ 6 gravações por pessoa) |
 | Atributos | 22 medidas acústicas |
 | Alvo | `status` — `1` = Parkinson, `0` = saudável |
-| Distribuição | ≈ 75% Parkinson / 25% saudável |
+| Distribuição | ≈ 75.4% Parkinson / 24.6% saudável |
 
 <details>
 <summary><b>📋 Atributos acústicos utilizados (clique para expandir)</b></summary>
@@ -79,152 +78,69 @@ flowchart LR
     G --> H[(MLflow)]
     H --> I[Comparação entre<br/>profundidades]
     I --> J[Refit do melhor<br/>modelo + registro]
-```
-
-### Arquitetura
-
+Arquitetura
 Cada camada oculta é composta por:
 
-```
 Linear(width) → BatchNorm1d → ReLU → Dropout
-```
+seguida de uma camada de saída com 1 neurônio (logit) e BCEWithLogitsLoss. A única variável alterada entre os experimentos é n_hidden; largura, dropout, otimizador e demais hiperparâmetros permanecem fixos.
 
-seguida de uma camada de saída com 1 neurônio (logit) e `BCEWithLogitsLoss`. A **única variável alterada entre os experimentos é `n_hidden`**; largura, dropout, otimizador e demais hiperparâmetros permanecem fixos.
-
-### Decisões de projeto
-
-| Decisão | Motivo |
-|---|---|
-| **CV agrupada por paciente** (`StratifiedGroupKFold`) | Cada pessoa tem ~6 gravações. Misturá-las entre treino e teste infla as métricas por vazamento. |
-| **Scaler ajustado só no treino** | Evita vazamento de estatísticas do teste. |
-| **`pos_weight` na loss** | Compensa o desbalanceamento (~75% positivos). |
-| **Early stopping** (validação interna agrupada) | Reduz overfitting, relevante em um dataset pequeno. |
-| **Otimizador AdamW** + weight decay | Regularização adicional. |
-| **Múltiplas métricas** | Acurácia isolada engana em dados desbalanceados. |
-
----
-
-## 🚀 Como executar
-
-### ☁️ Google Colab
-
-```python
-!git clone [https://github.com/daiannystorch/Detec-o-de-Parkinson-com-Deep-Learning.git]
-%cd Detec-o-de-Parkinson-com-Deep-Learning
-!pip install -q -r requirements.txt
-!python parkinson_mlp.py --depths 1 2 3 4 5 6
-```
-
-### 💻 Localmente
-
-```bash
-git clone [https://github.com/daiannystorch/Detec-o-de-Parkinson-com-Deep-Learning.git]
+Decisões de projeto
+Decisão	Motivo
+CV agrupada por paciente (StratifiedGroupKFold)	Cada pessoa tem ~6 gravações. Misturá-las entre treino e teste infla as métricas por vazamento.
+Scaler ajustado só no treino	Evita vazamento de estatísticas do teste.
+pos_weight na loss	Compensa o desbalanceamento (~75% positivos).
+Early stopping (validação interna agrupada)	Reduz overfitting, relevante em um dataset pequeno.
+Otimizador AdamW + weight decay	Regularização adicional.
+Múltiplas métricas	Acurácia isolada engana em dados desbalanceados.
+🚀 Como executar
+☁️ Google Colab ou Local
+git clone https://github.com/daiannystorch/Detec-o-de-Parkinson-com-Deep-Learning.git
 cd Detec-o-de-Parkinson-com-Deep-Learning
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python parkinson_mlp.py
-```
+pip install -q -r requirements.txt
+python parkinson_mlp.py --depths 1 2 3 4 5 6
+⚙️ Parâmetros da linha de comando
+Argumento	Padrão	Descrição
+--depths	1 2 3 4 5 6	Profundidades a testar
+--width	64	Neurônios por camada oculta
+--dropout	0.3	Taxa de dropout
+--lr	1e-3	Taxa de aprendizado
+--weight-decay	1e-3	Regularização L2 do AdamW
+--batch-size	16	Tamanho do batch
+--epochs	300	Máximo de épocas
+--patience	30	Paciência do early stopping
+--folds	5	Nº de folds da validação cruzada
+--seed	42	Semente de reprodutibilidade
+--data-path	—	CSV local (opcional)
+--experiment-name	parkinson-deep-mlp	Nome do experimento no MLflow
+📈 Rastreamento com MLflow
+Todos os experimentos são organizados em runs aninhados. Para visualizar a interface do MLflow:
 
-### ⚙️ Parâmetros da linha de comando
-
-| Argumento | Padrão | Descrição |
-|---|---|---|
-| `--depths` | `1 2 3 4 5 6` | Profundidades (nº de camadas ocultas) a testar |
-| `--width` | `64` | Neurônios por camada oculta |
-| `--dropout` | `0.3` | Taxa de dropout |
-| `--lr` | `1e-3` | Taxa de aprendizado |
-| `--weight-decay` | `1e-3` | Regularização L2 do AdamW |
-| `--batch-size` | `16` | Tamanho do batch |
-| `--epochs` | `300` | Máximo de épocas |
-| `--patience` | `30` | Paciência do early stopping |
-| `--folds` | `5` | Nº de folds da validação cruzada |
-| `--seed` | `42` | Semente de reprodutibilidade |
-| `--data-path` | — | CSV local (opcional, evita download) |
-| `--experiment-name` | `parkinson-deep-mlp` | Nome do experimento no MLflow |
-| `--tracking-uri` | `sqlite:///mlflow.db` | Backend de tracking do MLflow |
-
-**Exemplo:** comparar redes mais profundas e largas
-
-```bash
-python parkinson_mlp.py --depths 1 2 4 8 --width 128 --dropout 0.2 --experiment-name parkinson-largo
-```
-
----
-
-## 📈 Rastreamento com MLflow
-
-Todos os experimentos são organizados em runs aninhados:
-
-```
-parkinson-deep-mlp
-├── depth_1
-│   ├── depth_1_fold_0 … depth_1_fold_4
-├── depth_2
-│   └── …
-├── …
-└── comparison_and_final_model
-```
-
-| Run | O que é registrado |
-|---|---|
-| `depth_N` (pai) | Hiperparâmetros, nº de parâmetros, média e desvio de cada métrica (`cv_*_mean` / `cv_*_std`), curvas de loss, métricas por fold |
-| `depth_N_fold_K` (filho) | Métricas de teste do fold, melhor época, loss de treino e validação por época |
-| `comparison_and_final_model` | Tabela e gráfico comparando profundidades, melhor profundidade, scaler e modelo final (`mlflow.pytorch`) |
-
-### Abrindo a interface
-
-```bash
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 # acesse http://localhost:5000
-```
+🏆 Resultados
+Resumo dos experimentos avaliando diferentes profundidades (média ± desvio na validação cruzada agrupada de 5 folds):
 
-<details>
-<summary><b>☁️ Abrindo a UI do MLflow dentro do Colab (ngrok)</b></summary>
+Camadas ocultas	Parâmetros	ROC-AUC	F1	Recall	Acc. balanceada
+1	1665	0.874 ± 0.112	0.770	0.682	0.723
+2	5953	0.883 ± 0.129	0.718	0.626	0.704
+3	10241	0.874 ± 0.109	0.795	0.838	0.704
+4	14529	0.827 ± 0.143	0.660	0.617	0.685
+5	18817	0.845 ± 0.137	0.760	0.687	0.729
+6	23105	0.840 ± 0.142	0.778	0.730	0.735
+Melhor configuração: 3 camadas ocultas (Melhor F1-Score e Recall).
 
-```python
-from pyngrok import ngrok
-import subprocess
+Análise
+Observou-se que o modelo atinge seu melhor compromisso entre Precisão e Recall com 3 camadas ocultas. Redes muito rasas (1 camada) não extraem padrões suficientes, enquanto redes mais profundas (4 a 6 camadas) sofrem com a instabilidade e variância na generalização, possivelmente devido à pouca quantidade de dados disponíveis (195 amostras), o que facilita o overfitting.
 
-ngrok.set_auth_token("SEU_TOKEN_NGROK")  # gratuito em ngrok.com
-subprocess.Popen(["mlflow", "ui", "--backend-store-uri", "sqlite:///mlflow.db", "--port", "5000"])
-print(ngrok.connect(5000))
-```
-
-</details>
-
-> 💡 Na UI, selecione os runs `depth_*` e clique em **Compare** para ver as profundidades lado a lado.
-
----
-
-## 🗂 Estrutura do repositório
-
-```
+🗂 Estrutura do repositório
 .
-├── parkinson_mlp.py        # pipeline completo: dados, modelo, experimentos, MLflow
-├── requirements.txt
+├── artefatos/              # pesos do melhor modelo, scaler, gráficos e tabelas
 ├── README.md
-├── notebooks/              # notebook para o Colab
-├── docs/                   # imagens e gráficos exportados
-└── .gitignore              # mlflow.db, mlruns/, mlartifacts/, __pycache__/
-```
+└── Detecção_de_Parkinson_com_Deep_Learning.ipynb # Notebook executável
+⚠️ Limitações
+Dataset pequeno (195 gravações, 32 pessoas): as métricas têm alta variância entre folds.
+Este projeto tem fins educacionais e de pesquisa. Não é uma ferramenta de diagnóstico médico.
+📄 Licença
+Distribuído sob a licença MIT. O dataset pertence ao UCI Machine Learning Repository.
 
----
-
-## ⚠️ Limitações
-
-- **Dataset pequeno** (195 gravações, 31 pessoas): as métricas têm alta variância entre folds.
-- Este projeto tem **fins educacionais e de pesquisa**. **Não é uma ferramenta de diagnóstico médico.**
-
-
-
-## 📄 Licença
-
-Distribuído sob a licença MIT. O dataset pertence ao UCI Machine Learning Repository e segue os termos da sua fonte.
-
----
-
-<div align="center">
-
-Feito com 🧠 + ☕ por Daianny em [https://github.com/daiannystorch/Detec-o-de-Parkinson-com-Deep-Learning]
-
-</div>
+Feito com 🧠 + ☕ por Daianny Storch | [redacted link]
