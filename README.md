@@ -1,5 +1,3 @@
-
-[readme_do_projeto.md](https://github.com/user-attachments/files/35949607/readme_do_projeto.md)
 <div align="center">
 
 # 🧠 Detecção de Parkinson com Deep MLP
