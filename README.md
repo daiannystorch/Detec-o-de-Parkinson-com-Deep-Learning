@@ -109,8 +109,7 @@ seguida de uma camada de saída com 1 neurônio (logit) e `BCEWithLogitsLoss`. A
 ### ☁️ Google Colab (Recomendado)
 
 1. Clique no botão **Open In Colab** no topo deste README.
-2. *(Opcional)* Para sincronizar os artefatos automaticamente com o GitHub, adicione um segredo chamado `GITHUB_TOKEN` na aba **Secrets** (ícone de chave na barra lateral esquerda do Colab).
-3. No menu superior, clique em **Ambiente de execução → Reiniciar sessão e executar tudo**.
+2. No menu superior, clique em **Ambiente de execução → Reiniciar sessão e executar tudo**.
 
 ### 💻 Execução Local
 
@@ -205,5 +204,5 @@ Distribuído sob a licença MIT. O dataset pertence ao UCI Machine Learning Repo
 ---
 
 <div align="center">
-Feito com 🧠 + ☕ por <b>Daianny Storch</b>
+Feito com 💜 + ☕ por <b>Daianny Storch</b>
 </div>
