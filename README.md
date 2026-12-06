@@ -219,7 +219,7 @@ print(ngrok.connect(5000))
 
 ## 📄 Licença
 
-Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE). O dataset pertence ao UCI Machine Learning Repository e segue os termos da sua fonte.
+Distribuído sob a licença MIT. O dataset pertence ao UCI Machine Learning Repository e segue os termos da sua fonte.
 
 ---
 
